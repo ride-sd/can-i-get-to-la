@@ -2,10 +2,12 @@
     import { generateDailyOverview, aggregateByYearAndMonth } from "./utils";
     import spreadSheet from "./../data/spreadsheet.json";
 
-    const data = generateDailyOverview(
-        spreadSheet,
-        new Date(Date.UTC(2022, 8, 1)),
+    // Start at the earliest recorded entry so backfilled history is included
+    const firstDate = spreadSheet.reduce(
+        (min, d) => (d.date < min ? d.date : min),
+        spreadSheet[0].date,
     );
+    const data = generateDailyOverview(spreadSheet, new Date(firstDate));
     const years = aggregateByYearAndMonth(data);
 
     const overall = {
