@@ -7,10 +7,10 @@
     } from "./utils";
     import spreadSheet from "./../data/spreadsheet.json";
 
-    // Full history for the calendar ("all time" starts in Sept 2022)
+    // Full history for the calendar ("all time" starts in Jan 2022)
     const data = generateDailyOverview(
         spreadSheet,
-        new Date(Date.UTC(2022, 8, 1)),
+        new Date(Date.UTC(2022, 0, 1)),
     );
     const canIGoToday = currentlyRunning(data);
 
