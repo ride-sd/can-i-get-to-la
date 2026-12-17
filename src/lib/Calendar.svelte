@@ -7,15 +7,13 @@
     } from "./utils";
     import spreadSheet from "./../data/spreadsheet.json";
 
+    // Full history for the calendar ("all time" starts in Sept 2022)
     const data = generateDailyOverview(
         spreadSheet,
-        new Date(Date.UTC(2025, 0, 1)),
+        new Date(Date.UTC(2022, 8, 1)),
     );
     const canIGoToday = currentlyRunning(data);
 
-    const nonRunning = nonRunningDays(data);
-    const total = totalDays(data);
-    const nonRunningPercent = Math.floor((nonRunning / total) * 100);
 
     // Build a lookup map for quick access by date string
     const dataByDate = new Map(data.map((d) => [d.date, d]));
@@ -46,6 +44,55 @@
             }
         }
     }
+
+    // Range selection, persisted in the URL as ?range=3|6|12|all
+    const rangeOptions = [
+        { value: "3", label: "Last 3 months" },
+        { value: "6", label: "Last 6 months" },
+        { value: "12", label: "Last 12 months" },
+        { value: "all", label: "All time" },
+    ];
+    const defaultRange = "6";
+
+    function readRange(): string {
+        const param = new URLSearchParams(window.location.search).get("range");
+        return rangeOptions.some((o) => o.value === param)
+            ? (param as string)
+            : defaultRange;
+    }
+
+    let range = $state(readRange());
+
+    function setRange(value: string) {
+        range = value;
+        const url = new URL(window.location.href);
+        if (value === defaultRange) {
+            url.searchParams.delete("range");
+        } else {
+            url.searchParams.set("range", value);
+        }
+        history.replaceState(null, "", url);
+    }
+
+    const visibleMonths = $derived(
+        range === "all" ? months : months.slice(-Number(range)),
+    );
+
+    // Headline stats cover the same window as the visible months
+    const statsData = $derived(
+        data.filter((d) => d.date >= `${visibleMonths[0]}-01`),
+    );
+    const nonRunning = $derived(nonRunningDays(statsData));
+    const total = $derived(totalDays(statsData));
+    const nonRunningPercent = $derived(
+        total > 0 ? Math.floor((nonRunning / total) * 100) : 0,
+    );
+
+    const periodLabel = $derived(
+        range === "all"
+            ? "since recording"
+            : `in the last ${range} months`,
+    );
 
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
@@ -107,7 +154,7 @@
 <div class="pure-g center" style="margin-bottom: 2em;">
     <p class="explanation">
         The Amtrak Pacific Surfliner has been interrupted between San Diego and
-        Los Angeles for {nonRunning} out of the last {total} days ({nonRunningPercent}%)
+        Los Angeles for {nonRunning} days {periodLabel} ({nonRunningPercent}%)
     </p>
 </div>
 
@@ -120,8 +167,18 @@
     >
 </div>
 
+<div class="range-picker">
+    {#each rangeOptions as option}
+        <button
+            class="range-option"
+            class:active={range === option.value}
+            onclick={() => setRange(option.value)}>{option.label}</button
+        >
+    {/each}
+</div>
+
 <div class="year-grid">
-    {#each months as month}
+    {#each visibleMonths as month}
         <div class="mini-month">
             <div class="mini-month-label">{monthLabel(month)}</div>
             <div class="day-headers">
@@ -174,6 +231,31 @@
         width: 14px;
         height: 14px;
         border-radius: 2px;
+    }
+
+    .range-picker {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5em;
+        margin-bottom: 1.5em;
+    }
+
+    .range-option {
+        font: inherit;
+        font-size: 0.85em;
+        padding: 0.3em 0.8em;
+        border: 1px solid #999;
+        border-radius: 999px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .range-option.active {
+        background: #1a9850;
+        border-color: #1a9850;
+        color: #fff;
     }
 
     .year-grid {
