@@ -57,7 +57,7 @@
         { value: "12", label: "Last 12 months" },
         { value: "all", label: "All time" },
     ];
-    const defaultRange = "3";
+    const defaultRange = "6";
 
     function readRange(): string {
         const param = new URLSearchParams(window.location.search).get("range");
