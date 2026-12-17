@@ -88,6 +88,12 @@
         total > 0 ? Math.floor((nonRunning / total) * 100) : 0,
     );
 
+    const periodLabel = $derived(
+        range === "all"
+            ? "since recording"
+            : `in the last ${range} months`,
+    );
+
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
     const dayLabels = ["S", "M", "T", "W", "T", "F", "S"];
@@ -148,7 +154,7 @@
 <div class="pure-g center" style="margin-bottom: 2em;">
     <p class="explanation">
         The Amtrak Pacific Surfliner has been interrupted between San Diego and
-        Los Angeles for {nonRunning} out of the last {total} days ({nonRunningPercent}%)
+        Los Angeles for {nonRunning} days {periodLabel} ({nonRunningPercent}%)
     </p>
 </div>
 
