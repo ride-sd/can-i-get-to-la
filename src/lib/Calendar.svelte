@@ -47,6 +47,39 @@
         }
     }
 
+    // Range selection, persisted in the URL as ?range=3|6|12|all
+    const rangeOptions = [
+        { value: "3", label: "Last 3 months" },
+        { value: "6", label: "Last 6 months" },
+        { value: "12", label: "Last 12 months" },
+        { value: "all", label: "All time" },
+    ];
+    const defaultRange = "3";
+
+    function readRange(): string {
+        const param = new URLSearchParams(window.location.search).get("range");
+        return rangeOptions.some((o) => o.value === param)
+            ? (param as string)
+            : defaultRange;
+    }
+
+    let range = $state(readRange());
+
+    function setRange(value: string) {
+        range = value;
+        const url = new URL(window.location.href);
+        if (value === defaultRange) {
+            url.searchParams.delete("range");
+        } else {
+            url.searchParams.set("range", value);
+        }
+        history.replaceState(null, "", url);
+    }
+
+    const visibleMonths = $derived(
+        range === "all" ? months : months.slice(-Number(range)),
+    );
+
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
     const dayLabels = ["S", "M", "T", "W", "T", "F", "S"];
@@ -120,8 +153,18 @@
     >
 </div>
 
+<div class="range-picker">
+    {#each rangeOptions as option}
+        <button
+            class="range-option"
+            class:active={range === option.value}
+            onclick={() => setRange(option.value)}>{option.label}</button
+        >
+    {/each}
+</div>
+
 <div class="year-grid">
-    {#each months as month}
+    {#each visibleMonths as month}
         <div class="mini-month">
             <div class="mini-month-label">{monthLabel(month)}</div>
             <div class="day-headers">
@@ -174,6 +217,31 @@
         width: 14px;
         height: 14px;
         border-radius: 2px;
+    }
+
+    .range-picker {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5em;
+        margin-bottom: 1.5em;
+    }
+
+    .range-option {
+        font: inherit;
+        font-size: 0.85em;
+        padding: 0.3em 0.8em;
+        border: 1px solid #999;
+        border-radius: 999px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    .range-option.active {
+        background: #1a9850;
+        border-color: #1a9850;
+        color: #fff;
     }
 
     .year-grid {
