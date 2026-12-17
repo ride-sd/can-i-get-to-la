@@ -14,11 +14,6 @@
     );
     const canIGoToday = currentlyRunning(data);
 
-    // Headline stats keep covering 2025 onwards
-    const statsData = data.filter((d) => d.date >= "2025-01-01");
-    const nonRunning = nonRunningDays(statsData);
-    const total = totalDays(statsData);
-    const nonRunningPercent = Math.floor((nonRunning / total) * 100);
 
     // Build a lookup map for quick access by date string
     const dataByDate = new Map(data.map((d) => [d.date, d]));
@@ -81,6 +76,16 @@
 
     const visibleMonths = $derived(
         range === "all" ? months : months.slice(-Number(range)),
+    );
+
+    // Headline stats cover the same window as the visible months
+    const statsData = $derived(
+        data.filter((d) => d.date >= `${visibleMonths[0]}-01`),
+    );
+    const nonRunning = $derived(nonRunningDays(statsData));
+    const total = $derived(totalDays(statsData));
+    const nonRunningPercent = $derived(
+        total > 0 ? Math.floor((nonRunning / total) * 100) : 0,
     );
 
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
