@@ -7,14 +7,17 @@
     } from "./utils";
     import spreadSheet from "./../data/spreadsheet.json";
 
+    // Full history for the calendar ("all time" starts in Sept 2022)
     const data = generateDailyOverview(
         spreadSheet,
-        new Date(Date.UTC(2025, 0, 1)),
+        new Date(Date.UTC(2022, 8, 1)),
     );
     const canIGoToday = currentlyRunning(data);
 
-    const nonRunning = nonRunningDays(data);
-    const total = totalDays(data);
+    // Headline stats keep covering 2025 onwards
+    const statsData = data.filter((d) => d.date >= "2025-01-01");
+    const nonRunning = nonRunningDays(statsData);
+    const total = totalDays(statsData);
     const nonRunningPercent = Math.floor((nonRunning / total) * 100);
 
     // Build a lookup map for quick access by date string
